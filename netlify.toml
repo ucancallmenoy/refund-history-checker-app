@@ -1,0 +1,21 @@
+[build]
+command = "npx prisma migrate deploy && npx prisma generate && npm run build"
+publish = "build/client"
+functions = "netlify/functions"
+
+[build.environment]
+NODE_ENV = "production"
+NODE_VERSION = "20"
+
+[functions]
+included_files = ["prisma/schema.prisma"]
+
+[[redirects]]
+from = "/webhooks/*"
+to = "/.netlify/functions/server"
+status = 200
+
+[[redirects]]
+from = "/*"
+to = "/.netlify/functions/server"
+status = 200

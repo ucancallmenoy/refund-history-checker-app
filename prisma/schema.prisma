@@ -1,0 +1,58 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
+}
+
+model Session {
+  id            String    @id
+  shop          String
+  state         String
+  isOnline      Boolean   @default(false)
+  scope         String?
+  expires       DateTime?
+  accessToken   String
+  userId        BigInt?
+  firstName     String?
+  lastName      String?
+  email         String?
+  accountOwner  Boolean   @default(false)
+  locale        String?
+  collaborator  Boolean?  @default(false)
+  emailVerified Boolean?  @default(false)
+}
+
+model AppSettings {
+  id                    String   @id @default(cuid())
+  shop                  String   @unique
+  autoHoldEnabled       Boolean  @default(true)
+  tagText               String   @default("On Hold, Previous Returns")
+  checkSharedAddresses  Boolean  @default(true)  // New field for shared address check
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model HeldOrder {
+  id          String   @id @default(cuid())
+  shop        String
+  orderId     String   // Shopify order ID (e.g., "gid://shopify/Order/12345")
+  orderName   String   // Order name (e.g., "#1001") for display
+  customerId  String?  // Optional: Customer ID for reference
+  tag         String?  // The exact tag applied to the order
+  heldAt      DateTime @default(now())  // When it was held
+  releasedAt  DateTime? // When it was released (null if still held)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([shop, orderId])  // Prevent duplicates per shop
+}
